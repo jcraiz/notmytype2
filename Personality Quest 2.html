@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personality Quest 2</title>
+<meta name="claude:search" content="Level 2 of an English vocabulary game for Spanish-speaking ESL teenagers about personality adjectives such as generous, moody and trustworthy. Includes a timed speed round with combos and hearts, sentence gaps, word scramble, a positive or negative reaction game, speaking practice and a boss role-play. Arcade look with points, badges and medals.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+:root{--bg:#fff0f6;--ink:#2a1020;--card:#fff;--pri:#d6246e;--onpri:#fff;--gold:#ffc233;--ok:#d8f5e6;--okb:#12a36b;--no:#fde2e3;--nob:#e5484d;--mut:#7d5a6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0b15;--ink:#ffeaf3;--card:#32172a;--pri:#ff5c9d;--onpri:#1c0b15;--ok:#12382b;--no:#4a1a1f;--mut:#d3a5bd}}
+:root[data-theme="dark"]{--bg:#1c0b15;--ink:#ffeaf3;--card:#32172a;--pri:#ff5c9d;--onpri:#1c0b15;--ok:#12382b;--no:#4a1a1f;--mut:#d3a5bd}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif}
+*{box-sizing:border-box}
+header{position:sticky;top:0;background:var(--pri);color:var(--onpri);padding:10px 14px;z-index:5}
+header h1{margin:0;font-size:22px;font-weight:600}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.prog{flex:1;min-width:90px;height:10px;background:rgba(128,128,128,.3);border-radius:9px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width 1s linear}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px}
+nav button{white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:4px 14px 40px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--pri);border-radius:12px;padding:8px 13px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on,button.p{background:var(--pri);color:var(--onpri)}
+button.ok{background:var(--ok);border-color:var(--okb)}
+button.no{background:var(--no);border-color:var(--nob)}
+button:disabled{opacity:.7}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:24px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+input{font:inherit;padding:9px;border-radius:10px;border:2px solid var(--pri);background:var(--card);color:var(--ink);width:100%;margin:8px 0}
+.line{padding:8px 10px;border-radius:10px;margin:6px 0;border-left:6px solid var(--mut)}
+.line.cur{background:var(--card);border-color:var(--gold)}
+.line.done{opacity:.55}
+.a{border-left-color:#e0479e}.s{border-left-color:#2e9be6}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;text-align:center}
+#toast.s{opacity:1}
+.bd{display:inline-block;margin:3px;padding:3px 9px;border-radius:20px;background:var(--gold);color:#2a1020;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Personality Quest 2 🔥</h1>
+<div class="bar"><span id="pts">0 pts</span><span id="med">No medal yet</span><div class="prog"><i id="pg"></i></div></div>
+<div id="bds" style="min-height:22px"></div>
+</header>
+<nav id="nav"></nav>
+<main id="m"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const W=[
+["irritable","gets annoyed very easily","irritable, de mal genio",0,"Don’t talk to him before breakfast. He is very ___."],
+["obsessive","cannot stop thinking about one thing","obsesivo",0,"She is ___ about her phone and checks it every minute."],
+["shallow","only cares about looks, not deep things","superficial",0,"He only cares about clothes and looks. He is ___."],
+["cold-hearted","does not show kindness or feelings","frío, sin corazón",0,"The ___ boss did not care that his worker was sad."],
+["humble","does not brag about their success","humilde",1,"She won the prize but stayed ___ and thanked everyone."],
+["generous","happy to give and share","generoso",1,"He is so ___ that he shared his lunch with me."],
+["moody","changes mood quickly, often angry","malhumorado",0,"One minute she is happy, the next she is angry. She is so ___."],
+["affectionate","shows love with hugs and kind words","cariñoso",1,"My ___ dog loves hugs and kisses."],
+["well-spoken","speaks clearly and politely","elocuente, bien hablado",1,"The ___ student gave a clear and polite speech."],
+["trustworthy","you can believe and depend on them","de confianza",1,"I told her my secret because she is ___."],
+["punctual","always arrives on time","puntual",1,"Our teacher is ___. She always arrives at 8:00 exactly."],
+["aggressive","ready to fight or attack","agresivo",0,"The ___ player shouted and pushed other players."],
+["irrational","not logical, makes no sense","irracional",0,"Being afraid of a tiny butterfly is ___."],
+["fascinating","extremely interesting","fascinante",1,"The space documentary was ___. I loved it!"],
+["caring","kind and worried about others","que se preocupa por los demás",1,"A ___ friend asks if you are okay."],
+["cruel","enjoys hurting others","cruel",0,"It is ___ to laugh at someone’s mistakes."],
+["capable","has the skill to do things well","capaz",1,"She is ___ of solving any problem."],
+["malicious","wants to hurt someone on purpose","malintencionado",0,"A ___ rumor was spread to hurt her."],
+["strict","has firm rules and expects obedience","estricto",2,"Our ___ teacher has very firm rules."],
+["rational","thinks with logic, not emotions","racional",2,"She stayed calm and ___ and thought about the facts."]];
+const BS=[["ALEX","Sam, who should be our team captain?"],["SAM","Jo is ___. She’s never late!","punctual"],["ALEX","True, but she’s too ___ with the team.","strict"],["SAM","I prefer Max. He’s ___ and shares his snacks.","generous"],["ALEX","Hmm, Max gets ___ before games, and he’s so moody!","irritable"],["SAM","Then let’s pick Kim. She’s ___ and always helps people.","caring"],["ALEX","Perfect! Kim is the one."]];
+const BD={spd:"⚡ Lightning",gap:"🧩 Gap Master",scr:"🔤 Word Wizard",mood:"👍 Mood Reader",say:"🗣️ Pro Speaker",boss:"🎬 Director",all:"👑 Level 2 Champion"};
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5);
+let pts=0,got=new Set(),tt,rid=0,cl=null;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("s");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("s"),2200)}
+function upd(){$("#pts").textContent=pts+" pts";$("#med").textContent=pts>=400?"🥇 Gold medal":pts>=200?"🥈 Silver medal":pts>=80?"🥉 Bronze medal":"No medal yet";$("#pg").style.width=Math.min(100,pts/4)+"%";$("#bds").innerHTML=[...got].map(b=>`<span class="bd">${BD[b]}</span>`).join("")}
+function add(n){const o=pts;pts+=n;if(o<80&&pts>=80)toast("🥉 Bronze medal!");if(o<200&&pts>=200)toast("🥈 Silver medal!");if(o<400&&pts>=400)toast("🥇 Gold medal!");upd()}
+function badge(b){if(got.has(b))return;got.add(b);toast("New badge: "+BD[b]);add(25);if(got.size==6){got.add("all");setTimeout(()=>toast("👑 Level 2 Champion!"),2300)}upd()}
+function say(t,r=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+function voice(t,p,cb){let d=0;const f=()=>{if(!d){d=1;cb()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;u.pitch=p;u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,t.length*130+3000)}catch(e){setTimeout(f,1500)}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const nm=s=>s.toLowerCase().replace(/[-’']/g," ").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
+const sc=(t,a)=>{const w=nm(t).split(" ");return Math.max(...a.map(x=>{const h=nm(x);return w.filter(y=>h.includes(y)).length/w.length}))};
+function listen(cb,err){if(!SR)return err();try{const r=new SR();r.lang="en-US";r.maxAlternatives=5;r.onresult=e=>cb([...e.results[0]].map(a=>a.transcript));r.onerror=err;r.onnomatch=err;r.start();toast("🎤 Listening...")}catch(e){err()}}
+const T=[["📖 Words",words],["⚡ Speed",speed],["🧩 Gap",()=>seq("Complete the sentence",sh(W).slice(0,8),gapQ,"gap",6,3)],["🔤 Scramble",()=>seq("Unscramble the word",sh(W).slice(0,6),scrQ,"scr",5)],["👍 Mood",()=>seq("Positive or negative?",sh(W.filter(x=>x[3]<2)).slice(0,10),moodQ,"mood",8,3)],["🗣️ Say it",()=>seq("Say the whole sentence",sh(W).slice(0,5),sayQ,"say",4)],["🎬 Boss",boss]];
+function show(i){clearInterval(cl);rid++;const m=$("#m");m.innerHTML="";document.querySelectorAll("nav button").forEach((b,j)=>b.classList.toggle("on",i==j));T[i][1](m)}
+T.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>show(i);$("#nav").append(b)});
+function words(m){m.innerHTML=`<p>New challenge words. Tap 🔊 to listen.</p>`+W.map(w=>`<div class="card"><button onclick="say('${w[0].replace("-"," ")}')" aria-label="Listen">🔊</button> <b class="big">${w[0]}</b> ${w[3]==1?"👍":w[3]==0?"👎":"😐"}<div>${w[1]}</div><div class="mut">Español: ${w[2]}</div><div class="mut">“${w[4].replace("___",w[0])}”</div></div>`).join("")}
+function mc4(q,w,fin){const o=sh([w,...sh(W.filter(x=>x!=w)).slice(0,3)]),g=document.createElement("div");g.className="grid";o.forEach(x=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>{g.querySelectorAll("button").forEach(z=>z.disabled=true);const r=x==w;b.classList.add(r?"ok":"no");if(!r)[...g.children].find(z=>z.textContent==w[0]).classList.add("ok");fin(r)};g.append(b)});q.append(g)}
+function speed(m){let s=0,cb=0,lv=3,n=0,t=45,over=0;m.innerHTML=`<h2>⚡ Speed Round</h2><p>45 seconds. Answer fast to build your combo (up to x5). Three wrong answers and it’s over!</p><div class="prog"><i id="tb" style="width:100%"></i></div><p id="st"></p><div id="q"></div>`;
+const st=()=>$("#st").textContent="❤️".repeat(lv)+"   Combo x"+Math.min(5,cb+1)+"   Points: "+s;
+const fin=()=>{if(over)return;over=1;clearInterval(cl);add(s);if(n>=12)badge("spd");$("#q").innerHTML=`<div class="card big">${lv?"Time!":"Game over!"} ${n} correct · ${s} points</div><button class="p" onclick="speed($('#m'))">Play again</button>`};
+cl=setInterval(()=>{if(!$("#tb")){clearInterval(cl);return}t--;$("#tb").style.width=t/45*100+"%";if(t<=0)fin()},1000);
+const nx=()=>{if(over)return;st();const w=sh(W)[0],q=$("#q");q.innerHTML=`<div class="card big">“${w[1]}”</div>`;mc4(q,w,r=>{if(over)return;if(r){n++;cb++;s+=5*Math.min(5,cb)}else{lv--;cb=0}setTimeout(()=>lv<=0?(st(),fin()):nx(),450)})};nx()}
+function seq(title,items,draw,bid,need,L){const m=$("#m");let i=0,k=0,lv=L||9;m.innerHTML=`<h2>${title}</h2><p id="pr" class="mut"></p><div id="q"></div>`;
+const nx=()=>{if(i>=items.length||lv<=0){$("#pr").textContent="";$("#q").innerHTML=`<div class="card big">${lv<=0?"Out of hearts! ":""}Score: ${k}/${items.length} ${k>=need?"🎉":"💪 Try again!"}</div><button class="p" onclick="show(${T.findIndex(t=>t[0]==document.querySelector("nav .on").textContent)})">Play again</button>`;if(k>=need)badge(bid);return}
+$("#pr").textContent=`Question ${i+1} of ${items.length}  ${L?"❤️".repeat(lv):""}`;let dn=0;draw($("#q"),items[i],ok=>{if(dn)return;dn=1;if(ok){k++;add(12)}else if(L)lv--;i++;setTimeout(nx,ok?800:1800)})};nx()}
+function gapQ(q,w,fin){q.innerHTML=`<div class="card big">${w[4].replace("___","<u>_____</u>")}</div>`;mc4(q,w,fin)}
+function scrQ(q,w,fin){const a=w[0].replace(/-/g,"");q.innerHTML=`<div class="card"><div class="big">${sh(a.split("")).join(" ").toUpperCase()}</div><div class="mut">${w[1]}</div><button id="hn">💡 Hint</button><input id="in" placeholder="Type the word" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="p" id="ck">Check</button><p id="fb"></p></div>`;$("#hn").onclick=()=>$("#fb").textContent="Starts with “"+a[0]+"”, "+a.length+" letters";
+const go=()=>{const r=nm($("#in").value).replace(/ /g,"")==a;$("#fb").textContent=r?"✅ Yes!":"❌ It was: "+w[0];$("#in").disabled=$("#ck").disabled=true;fin(r)};$("#ck").onclick=go;$("#in").onkeydown=e=>{if(e.key=="Enter")go()}}
+function moodQ(q,w,fin){q.innerHTML=`<div class="prog"><i id="tb" style="width:100%"></i></div><div class="card big">${w[0]}</div><div class="grid"><button>👍 Positive</button><button>👎 Negative</button></div><p id="fb" class="mut"></p>`;let t=6;const bs=q.querySelectorAll("button"),end=r=>{clearInterval(cl);bs.forEach(b=>b.disabled=true);bs[w[3]?0:1].classList.add("ok");$("#fb").textContent=w[0]+" = "+w[1];fin(r)};
+cl=setInterval(()=>{if(!$("#tb")){clearInterval(cl);return}t--;$("#tb").style.width=t/6*100+"%";if(t<=0)end(false)},1000);bs.forEach((b,k)=>b.onclick=()=>{const r=(k==0)==!!w[3];if(!r)b.classList.add("no");end(r)})}
+function sayQ(q,w,fin){const s=w[4].replace("___",w[0]);q.innerHTML=`<div class="card"><div class="big">${s}</div><button id="hr">🔊 Hear</button> <button class="p" id="mc">🎤 Say it</button> <button id="rd">✅ I said it</button><p id="fb"></p></div>`;$("#hr").onclick=()=>say(s);let dn=0;const end=(r,t)=>{if(dn)return;dn=1;$("#fb").textContent=t;fin(r)};
+$("#mc").onclick=()=>listen(a=>{const r=sc(s,a)>=.7;end(r,r?"✅ Excellent!":"❌ I heard: “"+a[0]+"”")},()=>{$("#fb").textContent="Microphone not available. Say it aloud, then tap “I said it”."});$("#rd").onclick=()=>end(true,"✅ Nice work!")}
+function boss(m){rid++;try{speechSynthesis.cancel()}catch(e){}m.innerHTML=`<h2>🎬 Boss Sketch: The Team Captain</h2><p>Pick your role. Choose the right word for each gap, then say the whole line. You have 3 hearts!</p><div class="grid"><button id="pa">🎭 I’m Alex</button><button id="pb">🎭 I’m Sam</button></div><div id="ls"></div><div id="ct"></div>`;$("#pa").onclick=()=>run("ALEX");$("#pb").onclick=()=>run("SAM");
+function run(me){const id=++rid;let c=0,lv=3,fl=0;const P={ALEX:.8,SAM:1.35},full=l=>l[1].replace("___",l[2]||"");
+const dr=()=>{if(id!=rid||!$("#ls"))return;$("#ls").innerHTML=BS.map((l,i)=>`<div class="line ${l[0]=="ALEX"?"a":"s"} ${i==c?"cur":""} ${i<c?"done":""}"><b>${l[0]}${l[0]==me?" (you)":""}:</b> ${l[0]!=me||i<c||(i==c&&fl)?full(l):l[1].replace("___","<u>_____</u>")}</div>`).join("");
+if(c>=BS.length){$("#ct").innerHTML=`<div class="card big">🎬 Cut! Perfect scene!</div><button class="p" onclick="boss($('#m'))">Play again</button>`;badge("boss");return}
+if(lv<=0){$("#ct").innerHTML=`<div class="card big">💔 Out of hearts!</div><button class="p" onclick="boss($('#m'))">Try again</button>`;return}
+const l=BS[c];
+if(l[0]!=me){$("#ct").innerHTML=`<div class="card">🔊 ${l[0]} is speaking... listen!</div>`;voice(full(l),P[l[0]],()=>{if(id!=rid)return;c++;dr()});return}
+if(l[2]&&!fl){const o=sh([l[2],...sh(W.map(x=>x[0]).filter(x=>x!=l[2]&&!l[1].includes(x))).slice(0,2)]),d=W.find(x=>x[0]==l[2]);$("#ct").innerHTML=`<div class="card"><b>Your turn! ${"❤️".repeat(lv)}</b><div class="mut">Hint: ${d[1]}</div><div class="grid" id="op"></div></div>`;o.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(x==l[2]){fl=1;dr()}else{lv--;b.classList.add("no");b.disabled=true;toast("Not that one!");if(lv<=0)setTimeout(dr,700)}};$("#op").append(b)});return}
+$("#ct").innerHTML=`<div class="card"><b>Now say your line!</b><br><button id="h">🔊 Hear it</button> <button class="p" id="s">🎤 Say it</button> <button id="r">✅ I read it</button><p id="fb"></p></div>`;let dn=0;const nx=(n,t)=>{if(dn)return;dn=1;$("#fb").textContent=t;add(n);setTimeout(()=>{c++;fl=0;dr()},1000)};
+$("#h").onclick=()=>voice(full(l),P[me],()=>{});$("#r").onclick=()=>nx(8,"✅ +8 points");
+$("#s").onclick=()=>listen(a=>{if(sc(full(l),a)>=.65)nx(20,"🌟 Brilliant! +20");else $("#fb").textContent="Almost! I heard: “"+a[0]+"”. Try again."},()=>{$("#fb").textContent="Microphone not available. Read aloud and tap “I read it”."})};dr()}}
+upd();show(0);
+</script>
+</body>
+</html>
